@@ -304,7 +304,7 @@ export class FlywheelEngine {
       signatures: sigs,
       dryRun: this.settings.dryRun,
     };
-    appendFlywheelEvent(event);
+    await appendFlywheelEvent(event);
     return event;
   }
 }

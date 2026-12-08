@@ -27,7 +27,7 @@ export async function GET() {
     const main = [...pairs].sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0))[0];
     const sum = (f: (p: Pair) => number | undefined) => pairs.reduce((a, p) => a + (f(p) ?? 0), 0);
     const priceUsd = main?.priceUsd ? Number(main.priceUsd) : null;
-    const l = readLedger();
+    const l = await readLedger();
     const platformBurnedRaw = l.events.filter((e) => !e.dryRun).reduce((a, e) => a + BigInt(e.shitcoinBurnedRaw ?? "0"), 0n);
     const data = {
       mint: MAINNET_SHITCOIN_MINT,

@@ -1,0 +1,6 @@
+# Never upload these with `vercel deploy` from this folder
+.env
+.env.*
+!.env.example
+keeper/.keys/
+data/

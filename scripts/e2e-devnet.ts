@@ -55,7 +55,7 @@ async function main() {
   // 1. launch with a dev buy of 1,000 $SHITCOIN
   const built = await buildCreateTx({ creator: trader.publicKey, name: "Tamed Doge", symbol: "TDOGE", uri: "https://example.com/tdoge.json", firstBuy: 1000 });
   console.log(`launch: ${await signSend(built.tx, trader)}  mint ${built.mint}`);
-  registerToken({ mint: built.mint, name: "Tamed Doge", symbol: "TDOGE", description: "e2e test meme, paired to $SHITCOIN", image: "", uri: "", creator: trader.publicKey.toBase58(), createdAt: new Date().toISOString() });
+  await registerToken({ mint: built.mint, name: "Tamed Doge", symbol: "TDOGE", description: "e2e test meme, paired to $SHITCOIN", image: "", uri: "", creator: trader.publicKey.toBase58(), createdAt: new Date().toISOString() });
 
   // 2. trades
   if (!migrate) {

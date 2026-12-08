@@ -53,17 +53,48 @@ $SHITCOIN does not exist on devnet, so devnet uses a stand-in Token-2022 mint cr
 
 Changing economics means creating a new config (`npm run create-config`); existing tokens keep theirs.
 
+## Deploying on Coolify (shitcoinpad.fun, recommended)
+
+Create a **Docker Compose** resource from this repo (`docker-compose.yaml`). It runs two services from one image:
+`web` (the site, port 3000, domain `https://shitcoinpad.fun`) and `keeper` (the flywheel loop). Both share the
+`launchpad-data` volume, where the token list, burn history and uploaded images live, so back that volume up.
+
+Variables to set in Coolify: `NEXT_PUBLIC_PLATFORM_CONFIG=jj4S4ojHHRuExWPWPrzHykvvEzu2zGyy8GbPkVEYwPk`,
+`NEXT_PUBLIC_RPC_URL` (paid RPC), `PLATFORM_KEYPAIR` (contents of `keeper/.keys/mainnet-platform.json`, keep it secret),
+and optionally the `FLYWHEEL_*` values (defaults: 100% $SHITCOIN burn, dry run on). Set `FLYWHEEL_DRY_RUN=false` to go live.
+
+## Deploying on Vercel (alternative)
+
+1. Push this repo to GitHub and import it in Vercel (framework: Next.js, no build settings to change).
+2. Vercel > Storage: add a **Blob** store and an **Upstash Redis** store and connect both to the project.
+   They set `BLOB_READ_WRITE_TOKEN`, `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+3. Environment variables (Production):
+   - `NEXT_PUBLIC_NETWORK=mainnet`
+   - `NEXT_PUBLIC_SITE_URL=https://shitcoinpad.fun`
+   - `NEXT_PUBLIC_PLATFORM_CONFIG=jj4S4ojHHRuExWPWPrzHykvvEzu2zGyy8GbPkVEYwPk`
+   - `NEXT_PUBLIC_RPC_URL=` your paid RPC (restrict its key to shitcoinpad.fun; it is visible in the browser)
+   - `PLATFORM_KEYPAIR=` contents of `keeper/.keys/mainnet-platform.json`, marked **Sensitive**
+   - `CRON_SECRET=` a long random string
+   - `FLYWHEEL_SHITCOIN_BURN_BPS=10000`, `FLYWHEEL_MIN_CLAIM=100000`, `FLYWHEEL_SLIPPAGE_BPS=300`,
+     `FLYWHEEL_AUTO_MIGRATE=true`, `FLYWHEEL_DRY_RUN=true` (set `false` to go live)
+4. Domains: add `shitcoinpad.fun`.
+5. Flywheel schedule: `GET /api/cron/flywheel` with header `Authorization: Bearer <CRON_SECRET>` runs one cycle.
+   - Vercel Pro: add to `vercel.json`: `{ "crons": [{ "path": "/api/cron/flywheel", "schedule": "*/5 * * * *" }] }`.
+   - Vercel Hobby only allows daily crons; use an external scheduler (e.g. cron-job.org) that sends the header.
+   - Or keep running `npm run keeper` on any always-on machine instead.
+
+Token images and metadata go to Blob, so on-chain metadata URIs keep working independently of the site deploys.
+
 ## Mainnet checklist (not done, needs your input)
 
 1. Your own platform wallet (hardware wallet or a dedicated hot wallet for the keeper) in `PLATFORM_KEYPAIR_PATH`.
    It needs SOL for transaction fees only; all flywheel money is $SHITCOIN.
 2. A paid RPC in `NEXT_PUBLIC_RPC_URL`.
-3. Replace local metadata storage in `src/app/api/metadata` with IPFS/Arweave, otherwise token images
-   depend on this server staying up.
+3. Done: images + metadata on Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set.
 4. Real curve numbers (`CURVE_*`, in $SHITCOIN), then `npm run create-config -- --mainnet` (the flag is required on mainnet).
 5. Meteora's own migration keeper only handles standard quote thresholds, so keep `FLYWHEEL_AUTO_MIGRATE=true`.
 6. Optional: a SOL → $SHITCOIN zap (Jupiter) so buyers don't need to hold $SHITCOIN first.
-7. Replace the JSON store with a database if you run more than one keeper/web instance.
+7. Done: token list + burn history in Upstash Redis when its env vars are set.
 
 ## Safety notes
 

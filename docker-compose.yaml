@@ -1,0 +1,51 @@
+# Coolify: create a "Docker Compose" resource from this repo. Set the variables in Coolify's UI.
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_NETWORK: ${NEXT_PUBLIC_NETWORK:-mainnet}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://shitcoinpad.fun}
+        NEXT_PUBLIC_PLATFORM_CONFIG: ${NEXT_PUBLIC_PLATFORM_CONFIG}
+        NEXT_PUBLIC_RPC_URL: ${NEXT_PUBLIC_RPC_URL}
+    command: ["npm", "start"]
+    environment:
+      - NEXT_PUBLIC_NETWORK=${NEXT_PUBLIC_NETWORK:-mainnet}
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://shitcoinpad.fun}
+      - NEXT_PUBLIC_PLATFORM_CONFIG=${NEXT_PUBLIC_PLATFORM_CONFIG}
+      - NEXT_PUBLIC_RPC_URL=${NEXT_PUBLIC_RPC_URL}
+      - BLOB_READ_WRITE_TOKEN=${BLOB_READ_WRITE_TOKEN:-}
+    volumes:
+      - launchpad-data:/app/data
+    expose:
+      - "3000"
+    restart: unless-stopped
+
+  keeper:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_NETWORK: ${NEXT_PUBLIC_NETWORK:-mainnet}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://shitcoinpad.fun}
+        NEXT_PUBLIC_PLATFORM_CONFIG: ${NEXT_PUBLIC_PLATFORM_CONFIG}
+        NEXT_PUBLIC_RPC_URL: ${NEXT_PUBLIC_RPC_URL}
+    command: ["npm", "run", "keeper"]
+    environment:
+      - NEXT_PUBLIC_NETWORK=${NEXT_PUBLIC_NETWORK:-mainnet}
+      - NEXT_PUBLIC_PLATFORM_CONFIG=${NEXT_PUBLIC_PLATFORM_CONFIG}
+      - NEXT_PUBLIC_RPC_URL=${NEXT_PUBLIC_RPC_URL}
+      - PLATFORM_KEYPAIR=${PLATFORM_KEYPAIR}
+      - FLYWHEEL_BUYBACK_BPS=${FLYWHEEL_BUYBACK_BPS:-10000}
+      - FLYWHEEL_SHITCOIN_BURN_BPS=${FLYWHEEL_SHITCOIN_BURN_BPS:-10000}
+      - FLYWHEEL_MIN_CLAIM=${FLYWHEEL_MIN_CLAIM:-100000}
+      - FLYWHEEL_MAX_SPEND=${FLYWHEEL_MAX_SPEND:-10000000}
+      - FLYWHEEL_SLIPPAGE_BPS=${FLYWHEEL_SLIPPAGE_BPS:-300}
+      - FLYWHEEL_INTERVAL_SEC=${FLYWHEEL_INTERVAL_SEC:-300}
+      - FLYWHEEL_AUTO_MIGRATE=${FLYWHEEL_AUTO_MIGRATE:-true}
+      - FLYWHEEL_DRY_RUN=${FLYWHEEL_DRY_RUN:-true}
+    volumes:
+      - launchpad-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  launchpad-data:

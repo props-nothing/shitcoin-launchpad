@@ -31,29 +31,10 @@ export function quoteMintKey() {
   return new PublicKey(QUOTE_MINT);
 }
 import { getConnection } from "./platform";
-import { readJson, readLedger, writeJson } from "./store";
+import { readLedger, readRegistry, registerToken, type TokenMeta } from "./store";
 
-export type TokenMeta = {
-  mint: string;
-  name: string;
-  symbol: string;
-  description: string;
-  image: string;
-  uri: string;
-  creator: string;
-  createdAt: string;
-  twitter?: string;
-  website?: string;
-  telegram?: string;
-};
-
-const REGISTRY = "tokens.json";
-export const readRegistry = () => readJson<Record<string, TokenMeta>>(REGISTRY, {});
-export function registerToken(t: TokenMeta) {
-  const r = readRegistry();
-  r[t.mint] = t;
-  writeJson(REGISTRY, r);
-}
+export type { TokenMeta };
+export { readRegistry, registerToken };
 
 let _dbc: DynamicBondingCurveClient | null = null;
 let _cp: CpAmm | null = null;
@@ -113,10 +94,10 @@ export function getToken(mint: string): Promise<TokenView | null> {
 
 async function listTokensUncached(): Promise<TokenView[]> {
   const pools = await dbc().state.getPoolsByConfig(platformConfigKey());
-  const reg = readRegistry();
+  const [reg, ledger] = await Promise.all([readRegistry(), readLedger()]);
   const config = await platformConfig();
   const out = await Promise.all(
-    pools.map((p) => tokenView(p.publicKey, p.account.poolState, config, reg[p.account.poolState.baseMint.toBase58()]).catch(() => null)),
+    pools.map((p) => tokenView(p.publicKey, p.account.poolState, config, reg[p.account.poolState.baseMint.toBase58()], ledger.totals).catch(() => null)),
   );
   return out.filter((x): x is TokenView => !!x).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
@@ -126,12 +107,13 @@ async function getTokenUncached(mint: string): Promise<TokenView | null> {
   const poolKey = deriveDbcPoolAddress(quoteMintKey(), new PublicKey(mint), platformConfigKey());
   const pool = await dbc().state.getPool(poolKey);
   if (!pool) return null;
-  return tokenView(poolKey, pool.poolState, config, readRegistry()[mint]);
+  const [reg, ledger] = await Promise.all([readRegistry(), readLedger()]);
+  return tokenView(poolKey, pool.poolState, config, reg[mint], ledger.totals);
 }
 
 type PoolState = NonNullable<Awaited<ReturnType<DynamicBondingCurveClient["state"]["getPool"]>>>["poolState"];
 
-async function tokenView(poolKey: PublicKey, ps: PoolState, config: PoolConfig, meta: TokenMeta | undefined): Promise<TokenView> {
+async function tokenView(poolKey: PublicKey, ps: PoolState, config: PoolConfig, meta: TokenMeta | undefined, ledgerTotals: Awaited<ReturnType<typeof readLedger>>["totals"]): Promise<TokenView> {
   const conn = getConnection();
   const mint = ps.baseMint;
   const decimals = config.tokenDecimal;
@@ -153,7 +135,7 @@ async function tokenView(poolKey: PublicKey, ps: PoolState, config: PoolConfig, 
   const supply = mintInfo.supply;
   const threshold = Number(config.migrationQuoteThreshold.toString());
   const reserve = Number(ps.quoteReserve.toString());
-  const totals = readLedger().totals[mint.toBase58()];
+  const totals = ledgerTotals[mint.toBase58()];
   return {
     mint: mint.toBase58(),
     name: meta?.name ?? mint.toBase58().slice(0, 4),

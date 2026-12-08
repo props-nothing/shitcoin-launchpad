@@ -68,7 +68,7 @@ export default function Home() {
             Every meme launched here is paired to $SHITCOIN, so every buy of every meme is a $SHITCOIN buy. Fixed supply, immutable metadata, anti-snipe fees and LP locked forever. Every fee burns $SHITCOIN. One coin that everything feeds, to bring the space back together.
           </p>
           <div className="hero-cta">
-            <Link href="/create" className="btn lg">💩 Launch a tamed meme</Link>
+            <Link href="/create" className="btn lg">💩 Launch a Shitcoin</Link>
             <Link href="/flywheel" className="btn ghost lg">How the flywheel works</Link>
           </div>
           <div style={{ marginTop: 22 }}><span className="pair-pill">Base pair · $SHITCOIN <span className="mono">{QUOTE_MINT ? short(QUOTE_MINT) : "not set"}</span></span></div>

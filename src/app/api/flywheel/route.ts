@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const l = readLedger();
+  const l = await readLedger();
   const live = l.events.filter((e) => !e.dryRun);
   const sum = (k: "claimedQuoteRaw" | "buybackQuoteRaw" | "shitcoinBurnedRaw") => live.reduce((a, e) => a + BigInt(e[k]), 0n);
   return NextResponse.json({
