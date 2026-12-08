@@ -1,0 +1,34 @@
+# ---- Secrets: never commit ----
+# All env files except the template (the real .env holds RPC URLs and the keypair path)
+.env
+.env.*
+!.env.example
+# Wallet keypairs (platform / keeper / test wallets)
+keeper/.keys/
+*.keypair.json
+id.json
+*.pem
+
+# ---- Runtime data (ledger, token registry, uploaded images, logs, backups) ----
+data/*
+!data/.gitkeep
+
+# ---- Dependencies & build output ----
+node_modules/
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# ---- Logs & local junk ----
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.vercel
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
