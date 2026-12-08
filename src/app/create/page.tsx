@@ -56,9 +56,9 @@ export default function Create() {
   return (
     <>
       <div className="fade-in" style={{ marginBottom: 28 }}>
-        <div className="eyebrow">New tamed meme</div>
+        <div className="eyebrow">New Shitcoins</div>
         <h1 className="display" style={{ fontSize: "clamp(38px, 5vw, 60px)", marginTop: 14 }}>
-          Launch a <span className="fire-text">tamed meme.</span>
+          Launch a <span className="fire-text">Shitcoin.</span>
         </h1>
         <p className="sub" style={{ marginTop: 14 }}>
           Your meme is paired to $SHITCOIN from block one. It starts on a Meteora bonding curve, graduates to DAMM v2 when it fills, and every fee it earns is burned as $SHITCOIN.
@@ -104,7 +104,7 @@ export default function Create() {
           </div>
           <div style={{ marginTop: 24 }}>
             {publicKey ? (
-              <button className="btn lg full" disabled={!!busy}>{busy || "💩 Launch tamed meme"}</button>
+              <button className="btn lg full" disabled={!!busy}>{busy || "💩 Launch Shitcoin"}</button>
             ) : (
               <div className="row between notice info" style={{ marginTop: 0 }}>
                 <span>Connect a wallet to launch.</span>

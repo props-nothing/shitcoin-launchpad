@@ -99,7 +99,7 @@ export default function Home() {
       <div className="section-head">
         <div>
           <div className="eyebrow">Explore</div>
-          <h1 style={{ marginTop: 10, marginBottom: 0 }}>Tamed memes</h1>
+          <h1 style={{ marginTop: 10, marginBottom: 0 }}>Explore Shitcoins</h1>
         </div>
         <div className="row">
           <div className="filters">
