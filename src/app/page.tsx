@@ -120,7 +120,7 @@ export default function Home() {
       {tokens === null && !error && <div className="empty">Loading the fire…</div>}
       {tokens && list.length === 0 && (
         <div className="panel empty">
-          No memes tamed yet. <Link href="/create" className="fire-text" style={{ fontWeight: 700 }}>Launch the first one →</Link>
+          No Shitcoins deployed yet. <Link href="/create" className="fire-text" style={{ fontWeight: 700 }}>Launch the first one →</Link>
         </div>
       )}
       <div className="grid">{list.map((t, i) => <TokenCard key={t.mint} t={t} i={i} />)}</div>
